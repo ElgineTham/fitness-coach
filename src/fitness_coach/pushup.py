@@ -11,6 +11,7 @@ from fitness_coach.events import (
     MAX_SPOKEN_REP,
     REP_CUE_TEXT,
     Cue,
+    Gauge,
     SetEnded,
     SetStarted,
 )
@@ -148,6 +149,7 @@ class PushupCoach:
         self._delta_max = 0.0
         self._win_theta: deque[float] = deque(maxlen=config.smoothing_frames)
         self._win_delta: deque[float] = deque(maxlen=config.smoothing_frames)
+        self._last_theta: float | None = None
 
     @property
     def phase(self) -> str:
@@ -156,6 +158,10 @@ class PushupCoach:
     @property
     def reps(self) -> int:
         return self._reps
+
+    @property
+    def gauge(self) -> Gauge:
+        return Gauge("ELBOW", self._last_theta, self._cfg.bottom_elbow_angle, 170.0, 60.0)
 
     def _select(self, pose: Pose | None):
         """Return raw (theta, delta) or None if skipped; delta is None if unavailable."""
@@ -225,6 +231,7 @@ class PushupCoach:
             self._win_delta.append(raw[1])
             delta = statistics.median(self._win_delta)
         theta = statistics.median(self._win_theta)
+        self._last_theta = theta
         deep = theta <= cfg.bottom_elbow_angle + _EPS
 
         pre_phase = self._phase

@@ -127,6 +127,10 @@ class PlankCoach:
         return self._reps
 
     @property
+    def gauge(self) -> None:
+        return None
+
+    @property
     def hold_seconds(self) -> float:
         return self._hold_s
 

@@ -73,3 +73,25 @@ class Cue:
 class SetEnded:
     t: float
     reps: int
+
+
+@dataclass(frozen=True)
+class Gauge:
+    """A depth gauge: `value` moves from `start` toward `goal`; lower is better."""
+
+    label: str
+    value: float | None
+    target: float
+    start: float
+    goal: float
+
+    @property
+    def reached(self) -> bool:
+        return self.value is not None and self.value <= self.target + 1e-9
+
+    @property
+    def fraction(self) -> float | None:
+        if self.value is None:
+            return None
+        frac = (self.start - self.value) / (self.start - self.goal)
+        return min(1.0, max(0.0, frac))

@@ -11,6 +11,7 @@ from fitness_coach.events import (
     MAX_SPOKEN_REP,
     REP_CUE_TEXT,
     Cue,
+    Gauge,
     SetEnded,
     SetStarted,
 )
@@ -93,6 +94,7 @@ class SitupCoach:
         self._timer = 0.0
         self._h_min = math.inf
         self._win: deque[float] = deque(maxlen=config.smoothing_frames)
+        self._last_h: float | None = None
 
     @property
     def phase(self) -> str:
@@ -101,6 +103,10 @@ class SitupCoach:
     @property
     def reps(self) -> int:
         return self._reps
+
+    @property
+    def gauge(self) -> Gauge:
+        return Gauge("HIP", self._last_h, self._cfg.top_hip_angle, 170.0, 50.0)
 
     def _select(self, pose: Pose | None) -> float | None:
         """Return the raw hip angle, or None if the frame is skipped."""
@@ -149,6 +155,7 @@ class SitupCoach:
         if raw is not None:
             self._win.append(raw)
             h = statistics.median(self._win)
+            self._last_h = h
 
         if self._phase == "rest" and _elapsed_ok(t - self._rest_since, cfg.idle_timeout_s):
             set_ended = SetEnded(t, self._reps)  # S2: every call, before S3

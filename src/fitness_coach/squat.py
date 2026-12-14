@@ -9,6 +9,7 @@ from fitness_coach.events import (
     MAX_SPOKEN_REP,
     REP_CUE_TEXT,
     Cue,
+    Gauge,
     SetEnded,
     SetStarted,
 )
@@ -125,6 +126,7 @@ class SquatCoach:
         self._phi_at_min = 0.0
         self._phi_max = -math.inf
         self._hips_fired = False
+        self._last_theta: float | None = None
 
     @property
     def phase(self) -> str:
@@ -133,6 +135,10 @@ class SquatCoach:
     @property
     def reps(self) -> int:
         return self._reps
+
+    @property
+    def gauge(self) -> Gauge:
+        return Gauge("KNEE", self._last_theta, self._cfg.parallel_knee_angle, 170.0, 60.0)
 
     def _select(self, pose: Pose | None):
         """Return (theta, phi, parallel) or None when the frame is skipped."""
@@ -185,6 +191,7 @@ class SquatCoach:
             return self._events(t, set_started, due, rep_done, set_ended)
 
         theta, phi, parallel = sample
+        self._last_theta = theta
         pre_phase = self._phase
         started_descent = False
 

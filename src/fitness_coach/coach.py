@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Protocol, runtime_checkable
 
+from fitness_coach.events import Gauge
 from fitness_coach.pose import Pose
 from fitness_coach.plank import PlankCoach
 from fitness_coach.pushup import PushupCoach
@@ -19,6 +20,9 @@ class Coach(Protocol):
     cue_priority: Mapping[str, int]
     phase: str
     reps: int
+
+    @property
+    def gauge(self) -> Gauge | None: ...
 
     def update(self, pose: Pose | None, t: float) -> list: ...
 
