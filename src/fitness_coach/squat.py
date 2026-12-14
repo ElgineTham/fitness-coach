@@ -5,6 +5,13 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from fitness_coach.events import (
+    MAX_SPOKEN_REP,
+    REP_CUE_TEXT,
+    Cue,
+    SetEnded,
+    SetStarted,
+)
 from fitness_coach.pose import Pose
 
 _EPS = 1e-9
@@ -73,33 +80,12 @@ def _validate_config(c: SquatConfig) -> None:
 
 
 @dataclass(frozen=True)
-class SetStarted:
-    t: float
-
-
-@dataclass(frozen=True)
-class Cue:
-    t: float
-    kind: str
-
-    @property
-    def text(self) -> str:
-        return CUE_TEXT[self.kind]
-
-
-@dataclass(frozen=True)
 class RepCompleted:
     t: float
     rep: int
     min_knee_angle: float
     max_torso_angle: float
     duration_s: float
-
-
-@dataclass(frozen=True)
-class SetEnded:
-    t: float
-    reps: int
 
 
 Event = SetStarted | Cue | RepCompleted | SetEnded
@@ -112,6 +98,16 @@ def _elapsed_ok(elapsed: float, duration: float) -> bool:
 
 
 class SquatCoach:
+    name = "squat"
+    cue_text: dict[str, str] = {**CUE_TEXT, **REP_CUE_TEXT}
+    cue_priority: dict[str, int] = {
+        "hips_rising": 4,
+        "chest_up": 3,
+        "stand_up": 2,
+        "go_lower": 1,
+        **{k: 5 for k in REP_CUE_TEXT},
+    }
+
     def __init__(self, config: SquatConfig | None = None) -> None:
         if config is None:
             config = SquatConfig()
@@ -284,6 +280,8 @@ class SquatCoach:
                     self._hips_fired = True
                 break
         if rep_done is not None:
+            if rep_done.rep <= MAX_SPOKEN_REP:
+                events.append(Cue(t, f"rep_{rep_done.rep}"))
             events.append(rep_done)
         if set_ended is not None:
             events.append(set_ended)

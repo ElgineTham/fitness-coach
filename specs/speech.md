@@ -1,6 +1,6 @@
 # Spec: Speech for Live Cues
 
-**Status: DONE: VERIFIED by test-reviewer, closed by user 2026-12-13**
+**Status: DONE: extension (coach phrases/priority, permanent cache) VERIFIED via `specs/pushup-coach.md` review, 2026-12-13**
 
 ## Goal
 Speak squat cues promptly and completely during a rep. The fixed phrases are recorded once at startup at a faster speaking rate and played from memory, so no program is started per cue. A pure, testable policy decides for each cue whether to play it, interrupt the current phrase for it, or skip it because it's lower priority or stale. This replaces the squat demo's drop-if-busy `--speak`.

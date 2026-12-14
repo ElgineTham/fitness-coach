@@ -1,6 +1,8 @@
 # Spec: Squat Coach (guided live cues)
 
-**Status: DONE: Revision 3 VERIFIED by test-reviewer 2026-12-13**
+**Status: DONE: Revision 4 VERIFIED (via `specs/pushup-coach.md` review), 2026-12-13**
+
+_Revision 4 (2026-12-13): `SquatCoach` emits a rep-number cue `Cue(t, "rep_n")` (n ≤ 30) in the same call as `RepCompleted`; it gains the `name`/`cue_text`/`cue_priority` attributes; `Cue`/`SetStarted`/`SetEnded` move to `fitness_coach.events` (re-exported here). The normative text for these changes is in `specs/pushup-coach.md`._
 
 _Revision 3 (2026-12-13): `CUE_TEXT` changed to the short phrases actually spoken ("lower", "up", "chest up", "chest first"), so on-screen text matches the speech._
 

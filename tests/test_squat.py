@@ -386,8 +386,9 @@ def test_ac3_one_good_rep():
     assert c.update(P(90, 20, True), 1.0) == [Cue(1.0, "stand_up")]
     assert c.update(P(120, 20), 1.5) == []
     ev = c.update(P(180, 20), 2.0)
-    assert len(ev) == 1
-    assert_rep(ev[0], 2.0, 1, 90, 20, 1.5)
+    assert len(ev) == 2
+    assert ev[0] == Cue(2.0, "rep_1")  # Revision 4 / AC-16
+    assert_rep(ev[1], 2.0, 1, 90, 20, 1.5)
     assert c.reps == 1
     assert c.phase == "top"
 
@@ -406,8 +407,9 @@ def test_ac4_three_reps():
             assert e[0] == [Cue(t0, "go_lower")]
         assert e[1] == [Cue(t0 + 0.5, "stand_up")]
         assert e[2] == []
-        assert len(e[3]) == 1
-        assert_rep(e[3][0], t0 + 1.5, i + 1, 90, 20, 1.5)
+        assert len(e[3]) == 2
+        assert e[3][0] == Cue(t0 + 1.5, f"rep_{i + 1}")  # Revision 4 / AC-16
+        assert_rep(e[3][1], t0 + 1.5, i + 1, 90, 20, 1.5)
         assert c.reps == i + 1
         assert c.phase == "top"
 
@@ -468,7 +470,7 @@ def test_contract_half_rep_then_idle_timeout_reports_zero_reps():
 def _after_rep_at_2():
     c = SquatCoach()
     e = do_rep(c, 0.5)
-    assert len(e[3]) == 1 and e[3][0].t == 2.0
+    assert len(e[3]) == 2 and e[3][1].t == 2.0 and e[3][0] == Cue(2.0, "rep_1")
     return c
 
 
@@ -687,7 +689,7 @@ def test_ac15_chest_up_beats_stand_up():
         assert "stand_up" not in kinds(ev)
         assert ev == []
     ev = c.update(P(180, 50), 3.1)
-    assert len(ev) == 1 and isinstance(ev[0], RepCompleted)
+    assert len(ev) == 2 and ev[0] == Cue(3.1, "rep_1") and isinstance(ev[1], RepCompleted)
 
 
 def test_ac16_chest_up_beats_go_lower_and_timer_resets():
@@ -1071,8 +1073,9 @@ def test_ac31_lockout_threshold():
     assert c.phase == "up"
     assert c.reps == 0
     ev = c.update(P(160.0, 20), 1.9)
-    assert len(ev) == 1
-    assert_rep(ev[0], 1.9, 1, 90, 20, 0.9)
+    assert len(ev) == 2
+    assert ev[0] == Cue(1.9, "rep_1")
+    assert_rep(ev[1], 1.9, 1, 90, 20, 0.9)
     assert c.phase == "top"
     assert c.reps == 1
 
@@ -1291,8 +1294,9 @@ def test_contract_rep_metrics_over_rep_frames():
     c.update(P(85, 25, True), 2.0)
     c.update(P(120, 40), 2.5)
     ev = c.update(P(180, 5), 3.0)
-    assert len(ev) == 1
-    assert_rep(ev[0], 3.0, 1, 85, 40, 2.0)
+    assert len(ev) == 2
+    assert ev[0] == Cue(3.0, "rep_1")
+    assert_rep(ev[1], 3.0, 1, 85, 40, 2.0)
 
 
 def test_contract_rep_metrics_ignore_skipped_frames():
@@ -1302,14 +1306,16 @@ def test_contract_rep_metrics_ignore_skipped_frames():
     c.update(SKIPPED(), 1.8)
     c.update(None, 1.9)
     ev = c.update(P(180, 10), 2.5)
-    assert_rep(ev[0], 2.5, 1, 90, 30, 1.5)
+    assert ev[0] == Cue(2.5, "rep_1")
+    assert_rep(ev[1], 2.5, 1, 90, 30, 1.5)
 
 
 def test_contract_rep_duration_uses_descent_start_of_that_rep():
     c = SquatCoach()
     do_rep(c, 0.5)
     e = do_rep(c, 4.0)  # second descent from top at t=4.0
-    assert_rep(e[3][0], 5.5, 2, 90, 20, 1.5)
+    assert e[3][0] == Cue(5.5, "rep_2")
+    assert_rep(e[3][1], 5.5, 2, 90, 20, 1.5)
 
 
 def test_contract_reps_resets_at_set_started():
