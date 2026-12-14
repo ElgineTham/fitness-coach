@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+yolo11n-pose.pt
+tests/fixtures/*.MOV
+tests/fixtures/*.mov
+.claude/
+.DS_Store
